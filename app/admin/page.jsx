@@ -1,0 +1,528 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Plus, Pencil, Trash2, Upload, Settings, Users, Wrench } from "lucide-react";
+
+const CATEGORIES = [
+  "Automobile Electronics",
+  "Money Counting Machine",
+  "CCTV Installation",
+  "Other",
+];
+
+const INPUT_CLASS =
+  "w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white placeholder:text-slate-400";
+
+const EMPTY_SERVICE = {
+  title: "",
+  category: "Automobile Electronics",
+  description: "",
+  imageUrl: "",
+  imagePublicId: "",
+  priceNote: "Ask on WhatsApp",
+  isFeatured: false,
+};
+
+const EMPTY_SETTINGS = {
+  businessName: "",
+  whatsappNumber: "",
+  heroTitle: "",
+  heroSubtitle: "",
+  heroImageUrl: "",
+  address: "",
+};
+
+async function fetchAdminData() {
+  const [sRes, stRes, uRes] = await Promise.all([
+    fetch("/api/services"),
+    fetch("/api/settings"),
+    fetch("/api/users"),
+  ]);
+  const sData = sRes.ok ? await sRes.json() : null;
+  const stData = stRes.ok ? await stRes.json() : null;
+  const uData = uRes.ok ? await uRes.json() : null;
+  return {
+    services: sData?.services || null,
+    settings: stData?.settings || null,
+    users: uData?.users || null,
+  };
+}
+
+export default function AdminPage() {
+  const [tab, setTab] = useState("services");
+  const [services, setServices] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [settings, setSettings] = useState(EMPTY_SETTINGS);
+
+  const [serviceForm, setServiceForm] = useState(EMPTY_SERVICE);
+  const [editingId, setEditingId] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function refreshData() {
+    try {
+      const data = await fetchAdminData();
+      if (data.services) setServices(data.services);
+      if (data.settings) setSettings({ ...EMPTY_SETTINGS, ...data.settings });
+      if (data.users) setUsers(data.users);
+    } catch {
+      setError("Failed to load admin data.");
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetchAdminData()
+      .then((data) => {
+        if (!active) return;
+        if (data.services) setServices(data.services);
+        if (data.settings) setSettings({ ...EMPTY_SETTINGS, ...data.settings });
+        if (data.users) setUsers(data.users);
+      })
+      .catch(() => {
+        if (active) setError("Failed to load admin data.");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function notify(msg, isError = false) {
+    setMessage(isError ? "" : msg);
+    setError(isError ? msg : "");
+  }
+
+  async function uploadImage(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    setUploading(true);
+    notify("");
+    try {
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Image upload failed", true);
+        return null;
+      }
+      return data;
+    } catch {
+      notify("Image upload failed", true);
+      return null;
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleServiceImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const uploaded = await uploadImage(file);
+    if (uploaded) {
+      setServiceForm((prev) => ({
+        ...prev,
+        imageUrl: uploaded.imageUrl,
+        imagePublicId: uploaded.imagePublicId,
+      }));
+      notify("Service image uploaded.");
+    }
+  }
+
+  async function handleHeroImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const uploaded = await uploadImage(file);
+    if (uploaded) {
+      setSettings((prev) => ({ ...prev, heroImageUrl: uploaded.imageUrl }));
+      notify("Hero image uploaded. Click Save Settings to apply.");
+    }
+  }
+
+  async function handleServiceSubmit(e) {
+    e.preventDefault();
+    setSaving(true);
+    notify("");
+    try {
+      const url = editingId ? `/api/service/${editingId}` : "/api/services";
+      const method = editingId ? "PUT" : "POST";
+      const payload = {
+        ...serviceForm,
+        title: serviceForm.title.trim(),
+        description: serviceForm.description.trim(),
+        imageUrl: serviceForm.imageUrl.trim(),
+      };
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Failed to save service", true);
+        return;
+      }
+      setServiceForm(EMPTY_SERVICE);
+      setEditingId(null);
+      await refreshData();
+      notify(editingId ? "Service updated." : "Service added.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteService(id) {
+    if (!confirm("Delete this service?")) return;
+    const res = await fetch(`/api/service/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      await refreshData();
+      notify("Service deleted.");
+    } else {
+      const data = await res.json();
+      notify(data.error || "Failed to delete service", true);
+    }
+  }
+
+  async function handleSaveSettings(e) {
+    e.preventDefault();
+    setSaving(true);
+    notify("");
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Failed to save settings", true);
+        return;
+      }
+      notify("Site settings saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleUserUpdate(id, updates) {
+    const res = await fetch(`/api/user/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "Failed to update user", true);
+      return;
+    }
+    await refreshData();
+    notify("User updated.");
+  }
+
+  async function handleDeleteUser(id) {
+    if (!confirm("Delete this user?")) return;
+    const res = await fetch(`/api/user/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "Failed to delete user", true);
+      return;
+    }
+    await refreshData();
+    notify("User deleted.");
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-bold text-slate-900 mb-6 text-black">Admin Dashboard</h1>
+
+      <div className="flex flex-wrap gap-2 mb-6">
+        <button
+          onClick={() => setTab("services")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${
+            tab === "services" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+          }`}
+        >
+          <Wrench className="w-4 h-4" /> Services ({services.length})
+        </button>
+        <button
+          onClick={() => setTab("settings")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${
+            tab === "settings" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+          }`}
+        >
+          <Settings className="w-4 h-4" /> Site Settings
+        </button>
+        <button
+          onClick={() => setTab("users")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${
+            tab === "users" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+          }`}
+        >
+          <Users className="w-4 h-4" /> Users ({users.length})
+        </button>
+      </div>
+
+      {message && <div className="bg-emerald-50 text-emerald-700 p-3 rounded-lg text-sm mb-4">{message}</div>}
+      {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4">{error}</div>}
+
+      {tab === "services" && (
+        <div className="grid lg:grid-cols-3 gap-6">
+          <form
+            onSubmit={handleServiceSubmit}
+            className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 h-fit"
+          >
+            <h2 className="font-bold text-lg flex items-center gap-2">
+              <Plus className="w-4 h-4" />
+              {editingId ? "Edit Service" : "Add Service"}
+            </h2>
+            <input
+              type="text"
+              placeholder="Service Title"
+              required
+              className={INPUT_CLASS}
+              value={serviceForm.title}
+              onChange={(e) => setServiceForm({ ...serviceForm, title: e.target.value })}
+            />
+            <select
+              className={INPUT_CLASS}
+              value={serviceForm.category}
+              onChange={(e) => setServiceForm({ ...serviceForm, category: e.target.value })}
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+            <textarea
+              placeholder="Description"
+              required
+              rows={3}
+              className={INPUT_CLASS}
+              value={serviceForm.description}
+              onChange={(e) => setServiceForm({ ...serviceForm, description: e.target.value })}
+            />
+            <input
+              type="text"
+              placeholder="Price note (e.g. Starting Rs. 1500)"
+              className={INPUT_CLASS}
+              value={serviceForm.priceNote}
+              onChange={(e) => setServiceForm({ ...serviceForm, priceNote: e.target.value })}
+            />
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                <Upload className="w-4 h-4" />
+                {uploading ? "Uploading..." : "Upload Image"}
+                <input type="file" accept="image/*" className="hidden" onChange={handleServiceImage} />
+              </label>
+              <input
+                type="text"
+                placeholder="Or paste Image URL (https://...)"
+                required
+                className={INPUT_CLASS}
+                value={serviceForm.imageUrl}
+                onChange={(e) =>
+                  setServiceForm({
+                    ...serviceForm,
+                    imageUrl: e.target.value,
+                    imagePublicId: "",
+                  })
+                }
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={serviceForm.isFeatured}
+                onChange={(e) => setServiceForm({ ...serviceForm, isFeatured: e.target.checked })}
+              />
+              Featured service
+            </label>
+            <div className="flex gap-2">
+              <button
+                disabled={saving || uploading}
+                className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-sm"
+              >
+                {saving ? "Saving..." : editingId ? "Update" : "Add Service"}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingId(null);
+                    setServiceForm(EMPTY_SERVICE);
+                  }}
+                  className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+
+          <div className="lg:col-span-2 space-y-3">
+            {services.length === 0 ? (
+              <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">
+                No services yet. Add your first service using the form.
+              </div>
+            ) : (
+              services.map((s) => (
+                <div
+                  key={s._id}
+                  className="bg-white p-4 rounded-xl border border-slate-200 flex items-start justify-between gap-4"
+                >
+                  <div>
+                    <span className="text-xs font-semibold text-amber-600">{s.category}</span>
+                    <h3 className="font-bold text-slate-900">{s.title}</h3>
+                    <p className="text-sm text-slate-600">{s.description}</p>
+                    <p className="text-xs text-slate-400 mt-1">{s.priceNote}</p>
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    <button
+                      onClick={() => {
+                        setEditingId(s._id);
+                        setServiceForm({
+                          title: s.title,
+                          category: s.category,
+                          description: s.description,
+                          imageUrl: s.imageUrl,
+                          imagePublicId: s.imagePublicId || "",
+                          priceNote: s.priceNote || "Ask on WhatsApp",
+                          isFeatured: Boolean(s.isFeatured),
+                        });
+                      }}
+                      className="p-2 border border-slate-300 rounded-lg hover:bg-slate-100"
+                      title="Edit"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteService(s._id)}
+                      className="p-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === "settings" && (
+        <form
+          onSubmit={handleSaveSettings}
+          className="max-w-2xl bg-white p-6 rounded-2xl border border-slate-200 space-y-4"
+        >
+          <input
+            type="text"
+            placeholder="Business Name"
+            className={INPUT_CLASS}
+            value={settings.businessName}
+            onChange={(e) => setSettings({ ...settings, businessName: e.target.value })}
+          />
+          <input
+            type="text"
+            placeholder="WhatsApp Number (e.g. 9779800000000)"
+            className={INPUT_CLASS}
+            value={settings.whatsappNumber}
+            onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+          />
+          <input
+            type="text"
+            placeholder="Hero Title"
+            className={INPUT_CLASS}
+            value={settings.heroTitle}
+            onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })}
+          />
+          <textarea
+            placeholder="Hero Subtitle"
+            rows={2}
+            className={INPUT_CLASS}
+            value={settings.heroSubtitle}
+            onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })}
+          />
+          <input
+            type="text"
+            placeholder="Shop Address"
+            className={INPUT_CLASS}
+            value={settings.address}
+            onChange={(e) => setSettings({ ...settings, address: e.target.value })}
+          />
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+              <Upload className="w-4 h-4" />
+              {uploading ? "Uploading..." : "Upload Hero Image"}
+              <input type="file" accept="image/*" className="hidden" onChange={handleHeroImage} />
+            </label>
+            <input
+              type="text"
+              placeholder="Hero Image URL (https://...)"
+              className={INPUT_CLASS}
+              value={settings.heroImageUrl}
+              onChange={(e) => setSettings({ ...settings, heroImageUrl: e.target.value })}
+            />
+          </div>
+          <button
+            disabled={saving || uploading}
+            className="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm"
+          >
+            {saving ? "Saving..." : "Save Settings"}
+          </button>
+        </form>
+      )}
+
+      {tab === "users" && (
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th className="p-3">Name</th>
+                <th className="p-3">Email</th>
+                <th className="p-3">Provider</th>
+                <th className="p-3">Role</th>
+                <th className="p-3">Status</th>
+                <th className="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u._id} className="border-b border-slate-100">
+                  <td className="p-3 font-medium">{u.name}</td>
+                  <td className="p-3 text-slate-600">{u.email}</td>
+                  <td className="p-3 capitalize text-slate-500">{u.provider || "credentials"}</td>
+                  <td className="p-3">{u.role}</td>
+                  <td className="p-3">{u.isBlocked ? "Blocked" : "Active"}</td>
+                  <td className="p-3 text-right space-x-2">
+                    <button
+                      onClick={() =>
+                        handleUserUpdate(u._id, { role: u.role === "admin" ? "user" : "admin" })
+                      }
+                      className="px-2.5 py-1 border border-slate-300 rounded text-xs"
+                    >
+                      {u.role === "admin" ? "Make User" : "Make Admin"}
+                    </button>
+                    <button
+                      onClick={() => handleUserUpdate(u._id, { isBlocked: !u.isBlocked })}
+                      className="px-2.5 py-1 border border-slate-300 rounded text-xs"
+                    >
+                      {u.isBlocked ? "Unblock" : "Block"}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteUser(u._id)}
+                      className="px-2.5 py-1 border border-red-200 text-red-600 rounded text-xs"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
