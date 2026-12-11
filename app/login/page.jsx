@@ -6,6 +6,7 @@ import PasswordInput from "../components/PasswordInput";
 import OAuthButtons from "../components/OAuthButtons";
 
 const OAUTH_ERRORS = {
+  login_required: "Please log in to view Service Packages.",
   oauth_cancelled: "Sign-in was cancelled.",
   oauth_failed: "Could not sign in with provider. Please try again.",
   oauth_no_email: "No email address was returned by your provider.",
@@ -20,6 +21,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const oauthError = OAUTH_ERRORS[searchParams.get("error")] || "";
+  const redirectParam = searchParams.get("redirect");
   const displayError = error || oauthError;
 
   const handleSubmit = async (e) => {
@@ -41,7 +43,9 @@ function LoginForm() {
       return;
     }
 
-    if (data.user.role === "admin") {
+    if (redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")) {
+      router.push(redirectParam);
+    } else if (data.user.role === "admin") {
       router.push("/admin");
     } else {
       router.push("/");

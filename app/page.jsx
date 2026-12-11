@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import SafeImage from "./components/SafeImage";
 import { useEffect, useState } from "react";
 import ServiceCard from "./components/ServicesCard";
-import { MessageCircle, MapPin } from "lucide-react";
+import { MessageCircle, MapPin, Package } from "lucide-react";
 
 const CATEGORIES = [
   "All",
@@ -106,19 +107,29 @@ export default function HomePage() {
 
       {/* Filter & Service Catalog */}
       <section className="max-w-7xl mx-auto px-4 py-12">
-        <div className="flex flex-wrap gap-2 mb-8">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition ${selectedCategory === cat
-                  ? "bg-slate-900 text-white"
-                  : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-100"
-                }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-4 py-2 rounded-full text-sm font-semibold transition ${selectedCategory === cat
+                    ? "bg-slate-900 text-white"
+                    : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-100"
+                  }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <Link
+            href="/packages"
+            className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-4 py-2 rounded-full text-sm transition"
+          >
+            <Package className="w-4 h-4" />
+            Day / Monthly / Annual Packages
+          </Link>
         </div>
 
         {loading ? (

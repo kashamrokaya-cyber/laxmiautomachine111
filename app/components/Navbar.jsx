@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Wrench, ShieldCheck, LogOut, User } from "lucide-react";
+import { Wrench, ShieldCheck, LogOut, User, Lock } from "lucide-react";
 
 export default function Navbar() {
   const [user, setUser] = useState(null);
@@ -33,6 +33,11 @@ export default function Navbar() {
         <div className="flex items-center gap-4 text-sm">
           <Link href="/" className="hover:text-amber-400 transition">
             Services
+          </Link>
+
+          <Link href="/packages" className="flex items-center gap-1 hover:text-amber-400 transition">
+            {!user && <Lock className="w-3.5 h-3.5 text-amber-400" />}
+            <span>Packages</span>
           </Link>
 
           {user ? (

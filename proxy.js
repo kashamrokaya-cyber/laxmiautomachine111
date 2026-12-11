@@ -2,17 +2,22 @@ import { NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 
 export async function proxy(req) {
-  const { pathname } = req.nextUrl;
+  const { pathname, search } = req.nextUrl;
 
-  if (pathname.startsWith("/admin")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/packages")) {
     const token = req.cookies.get("token")?.value;
+    const payload = token ? await verifyToken(token) : null;
 
-    if (!token) {
-      return NextResponse.redirect(new URL("/login", req.url));
+    if (!payload) {
+      const loginUrl = new URL("/login", req.url);
+      loginUrl.searchParams.set("redirect", `${pathname}${search}`);
+      if (pathname.startsWith("/packages")) {
+        loginUrl.searchParams.set("error", "login_required");
+      }
+      return NextResponse.redirect(loginUrl);
     }
 
-    const payload = await verifyToken(token);
-    if (!payload || payload.role !== "admin") {
+    if (pathname.startsWith("/admin") && payload.role !== "admin") {
       return NextResponse.redirect(new URL("/", req.url));
     }
   }
@@ -21,5 +26,5 @@ export async function proxy(req) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/packages/:path*"],
 };

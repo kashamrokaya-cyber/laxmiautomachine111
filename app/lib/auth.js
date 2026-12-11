@@ -21,10 +21,14 @@ export async function verifyToken(token) {
   }
 }
 
-export async function requireAdmin(req) {
+export async function requireUser(req) {
   const token = req.cookies.get("token")?.value;
   if (!token) return null;
-  const payload = await verifyToken(token);
+  return await verifyToken(token);
+}
+
+export async function requireAdmin(req) {
+  const payload = await requireUser(req);
   if (!payload || payload.role !== "admin") return null;
   return payload;
 }

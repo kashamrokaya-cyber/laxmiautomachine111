@@ -1,5 +1,6 @@
+import Link from "next/link";
 import SafeImage from "./SafeImage";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Package } from "lucide-react";
 
 export default function ServiceCard({ service, whatsappNumber, eager = false }) {
   const cleanNumber = (whatsappNumber || "9848109713").replace(/\D/g, "");
@@ -32,15 +33,24 @@ export default function ServiceCard({ service, whatsappNumber, eager = false }) 
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-slate-500">{service.priceNote}</span>
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition"
-          >
-            <MessageCircle className="w-4 h-4" />
-            Ask Price
-          </a>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/packages?service=${service._id}`}
+              className="flex items-center gap-1 border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-semibold px-3 py-2 rounded-lg transition"
+            >
+              <Package className="w-4 h-4" />
+              Packages
+            </Link>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Ask Price
+            </a>
+          </div>
         </div>
       </div>
     </div>
