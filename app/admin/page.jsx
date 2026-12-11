@@ -212,6 +212,7 @@ export default function AdminPage() {
                 notify(data.error || "Failed to save settings", true);
                 return;
             }
+            window.dispatchEvent(new Event("site-settings-updated"));
             notify("Site settings saved.");
         } finally {
             setSaving(false);

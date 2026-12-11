@@ -18,6 +18,7 @@ function getDismissedIds() {
 
 export default function Navbar() {
   const [user, setUser] = useState(null);
+  const [businessName, setBusinessName] = useState("AutoTech & Security");
   const [approvedNotifs, setApprovedNotifs] = useState([]);
   const router = useRouter();
   const pathname = usePathname();
@@ -25,13 +26,24 @@ export default function Navbar() {
   useEffect(() => {
     let active = true;
 
+    const loadSettings = () => {
+      fetch("/api/settings")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && data?.settings?.businessName) {
+            setBusinessName(data.settings.businessName);
+          }
+        })
+        .catch(() => {});
+    };
+
     const loadAuthAndNotifs = () => {
       fetch("/api/auth/me")
         .then((res) => res.json())
         .then((data) => {
           if (!active) return;
           setUser(data.user);
-          if (!data.user) {
+          if (!data.user || data.user.role === "admin") {
             setApprovedNotifs([]);
             return;
           }
@@ -50,14 +62,19 @@ export default function Navbar() {
         .catch(() => {});
     };
 
+    loadSettings();
     loadAuthAndNotifs();
     const timer = setInterval(loadAuthAndNotifs, 20000);
     window.addEventListener("focus", loadAuthAndNotifs);
+    window.addEventListener("focus", loadSettings);
+    window.addEventListener("site-settings-updated", loadSettings);
 
     return () => {
       active = false;
       clearInterval(timer);
       window.removeEventListener("focus", loadAuthAndNotifs);
+      window.removeEventListener("focus", loadSettings);
+      window.removeEventListener("site-settings-updated", loadSettings);
     };
   }, [pathname]);
 
@@ -85,7 +102,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-lg text-amber-400">
             <Wrench className="w-6 h-6" />
-            <span>AutoTech & Security</span>
+            <span>{businessName}</span>
           </Link>
 
           <div className="flex items-center gap-4 text-sm">

@@ -24,6 +24,7 @@ const DURATION_LABEL = {
 function PackagesContent() {
   const [packages, setPackages] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [contactPhone, setContactPhone] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("9848109713");
   const [selectedDuration, setSelectedDuration] = useState("All");
@@ -40,9 +41,9 @@ function PackagesContent() {
     Promise.all([
       fetch("/api/packages"),
       fetch("/api/settings"),
-      fetch("/api/package-requests?scope=mine"),
+      fetch("/api/auth/me"),
     ])
-      .then(async ([pkgRes, setRes, reqRes]) => {
+      .then(async ([pkgRes, setRes, meRes]) => {
         if (!active) return;
         if (pkgRes.status === 401) {
           router.replace("/login?redirect=/packages&error=login_required");
@@ -50,12 +51,21 @@ function PackagesContent() {
         }
         const pkgData = pkgRes.ok ? await pkgRes.json() : {};
         const setData = setRes.ok ? await setRes.json() : {};
-        const reqData = reqRes.ok ? await reqRes.json() : {};
+        const meData = meRes.ok ? await meRes.json() : {};
+        const adminUser = meData?.user?.role === "admin";
+
+        setIsAdmin(adminUser);
         setPackages(pkgData.packages || []);
-        setRequests(reqData.requests || []);
-        if (reqData.userPhone) setContactPhone(reqData.userPhone);
         if (setData.settings?.whatsappNumber) {
           setWhatsappNumber(setData.settings.whatsappNumber);
+        }
+
+        if (!adminUser) {
+          const reqRes = await fetch("/api/package-requests?scope=mine");
+          if (!active) return;
+          const reqData = reqRes.ok ? await reqRes.json() : {};
+          setRequests(reqData.requests || []);
+          if (reqData.userPhone) setContactPhone(reqData.userPhone);
         }
       })
       .finally(() => {
@@ -155,22 +165,36 @@ function PackagesContent() {
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <Phone className="w-4 h-4 text-amber-500" />
-          Your Contact Number:
-        </label>
-        <input
-          type="text"
-          placeholder="Enter phone / WhatsApp number for admin"
-          className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 w-full sm:w-72"
-          value={contactPhone}
-          onChange={(e) => setContactPhone(e.target.value)}
-        />
-        <span className="text-xs text-slate-500">
-          Shared with the admin when you click Request Package.
-        </span>
-      </div>
+      {isAdmin ? (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-amber-900">
+          <span>
+            Logged in as <strong>Admin</strong> — package approval requests are disabled for admin accounts.
+          </span>
+          <Link
+            href="/admin"
+            className="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-1.5 rounded-lg text-xs transition"
+          >
+            Open Admin Panel
+          </Link>
+        </div>
+      ) : (
+        <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+            <Phone className="w-4 h-4 text-amber-500" />
+            Your Contact Number:
+          </label>
+          <input
+            type="text"
+            placeholder="Enter phone / WhatsApp number for admin"
+            className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 w-full sm:w-72"
+            value={contactPhone}
+            onChange={(e) => setContactPhone(e.target.value)}
+          />
+          <span className="text-xs text-slate-500">
+            Shared with the admin when you click Request Package.
+          </span>
+        </div>
+      )}
 
       {feedback.text && (
         <div
@@ -242,7 +266,7 @@ function PackagesContent() {
                   ))}
                 </ul>
 
-                {req && (
+                {!isAdmin && req && (
                   <div
                     className={`mb-3 p-2.5 rounded-lg text-xs font-medium flex items-start gap-2 ${
                       req.status === "approved"
@@ -277,37 +301,48 @@ function PackagesContent() {
                 )}
 
                 <div className="space-y-2">
-                  {req?.status !== "approved" && (
-                    <button
-                      onClick={() => handleRequestPackage(pkg)}
-                      disabled={requestingId === pkg._id || req?.status === "pending"}
-                      className={`w-full font-semibold py-2.5 px-4 rounded-xl transition text-sm ${
-                        req?.status === "pending"
-                          ? "bg-slate-200 text-slate-600 cursor-not-allowed"
-                          : "bg-slate-900 hover:bg-slate-800 text-white"
-                      }`}
+                  {isAdmin ? (
+                    <Link
+                      href="/admin"
+                      className="w-full inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm"
                     >
-                      {requestingId === pkg._id
-                        ? "Sending Request..."
-                        : req?.status === "pending"
-                          ? "Requested (Pending Approval)"
-                          : req?.status === "rejected"
-                            ? "Request Package Again"
-                            : "Request Package"}
-                    </button>
-                  )}
+                      Manage in Admin Panel
+                    </Link>
+                  ) : (
+                    <>
+                      {req?.status !== "approved" && (
+                        <button
+                          onClick={() => handleRequestPackage(pkg)}
+                          disabled={requestingId === pkg._id || req?.status === "pending"}
+                          className={`w-full font-semibold py-2.5 px-4 rounded-xl transition text-sm ${
+                            req?.status === "pending"
+                              ? "bg-slate-200 text-slate-600 cursor-not-allowed"
+                              : "bg-slate-900 hover:bg-slate-800 text-white"
+                          }`}
+                        >
+                          {requestingId === pkg._id
+                            ? "Sending Request..."
+                            : req?.status === "pending"
+                              ? "Requested (Pending Approval)"
+                              : req?.status === "rejected"
+                                ? "Request Package Again"
+                                : "Request Package"}
+                        </button>
+                      )}
 
-                  <a
-                    href={`https://wa.me/${approvedWaClean}?text=${msg}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    {req?.status === "approved"
-                      ? `Approved — WhatsApp (${req.approvedWhatsApp})`
-                      : "Talk on WhatsApp"}
-                  </a>
+                      <a
+                        href={`https://wa.me/${approvedWaClean}?text=${msg}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        {req?.status === "approved"
+                          ? `Approved — WhatsApp (${req.approvedWhatsApp})`
+                          : "Talk on WhatsApp"}
+                      </a>
+                    </>
+                  )}
                 </div>
               </div>
             );

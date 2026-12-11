@@ -14,8 +14,11 @@ export async function GET(req) {
 
     await dbConnect();
     const scope = req.nextUrl.searchParams.get("scope");
-    const filter =
-      authUser.role === "admin" && scope !== "mine" ? {} : { user: authUser.userId };
+    if (authUser.role === "admin" && scope === "mine") {
+      return NextResponse.json({ requests: [], userPhone: "", isAdmin: true });
+    }
+
+    const filter = authUser.role === "admin" ? {} : { user: authUser.userId };
 
     const [requests, dbUser] = await Promise.all([
       PackageRequest.find(filter).sort({ createdAt: -1 }),
@@ -36,6 +39,12 @@ export async function POST(req) {
     const authUser = await requireUser(req);
     if (!authUser) {
       return NextResponse.json({ error: "Please log in to request a package." }, { status: 401 });
+    }
+    if (authUser.role === "admin") {
+      return NextResponse.json(
+        { error: "Admins cannot request approval from themselves." },
+        { status: 403 }
+      );
     }
 
     await dbConnect();
