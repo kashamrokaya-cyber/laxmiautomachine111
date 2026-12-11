@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, Upload, Settings, Users, Wrench, Package } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, Settings, Users, Wrench, Package, Bell } from "lucide-react";
 import AdminPackagesTab from "../components/AdminPackagesTab";
+import AdminRequestsTab from "../components/AdminRequestsTab";
 
 const CATEGORIES = [
     "Automobile Electronics",
@@ -34,19 +35,22 @@ const EMPTY_SETTINGS = {
 };
 
 async function fetchAdminData() {
-    const [sRes, pRes, stRes, uRes] = await Promise.all([
+    const [sRes, pRes, rRes, stRes, uRes] = await Promise.all([
         fetch("/api/services"),
         fetch("/api/packages"),
+        fetch("/api/package-requests"),
         fetch("/api/settings"),
         fetch("/api/users"),
     ]);
     const sData = sRes.ok ? await sRes.json() : null;
     const pData = pRes.ok ? await pRes.json() : null;
+    const rData = rRes.ok ? await rRes.json() : null;
     const stData = stRes.ok ? await stRes.json() : null;
     const uData = uRes.ok ? await uRes.json() : null;
     return {
         services: sData?.services || null,
         packages: pData?.packages || null,
+        requests: rData?.requests || null,
         settings: stData?.settings || null,
         users: uData?.users || null,
     };
@@ -56,6 +60,7 @@ export default function AdminPage() {
     const [tab, setTab] = useState("services");
     const [services, setServices] = useState([]);
     const [packages, setPackages] = useState([]);
+    const [requests, setRequests] = useState([]);
     const [users, setUsers] = useState([]);
     const [settings, setSettings] = useState(EMPTY_SETTINGS);
 
@@ -71,6 +76,7 @@ export default function AdminPage() {
             const data = await fetchAdminData();
             if (data.services) setServices(data.services);
             if (data.packages) setPackages(data.packages);
+            if (data.requests) setRequests(data.requests);
             if (data.settings) setSettings({ ...EMPTY_SETTINGS, ...data.settings });
             if (data.users) setUsers(data.users);
         } catch {
@@ -85,6 +91,7 @@ export default function AdminPage() {
                 if (!active) return;
                 if (data.services) setServices(data.services);
                 if (data.packages) setPackages(data.packages);
+                if (data.requests) setRequests(data.requests);
                 if (data.settings) setSettings({ ...EMPTY_SETTINGS, ...data.settings });
                 if (data.users) setUsers(data.users);
             })
@@ -258,6 +265,18 @@ export default function AdminPage() {
                     <Package className="w-4 h-4" /> Packages ({packages.length})
                 </button>
                 <button
+                    onClick={() => setTab("requests")}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "requests" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+                        }`}
+                >
+                    <Bell className="w-4 h-4" /> Requests ({requests.length})
+                    {requests.some((r) => r.status === "pending") && (
+                        <span className="bg-amber-500 text-slate-950 text-xs font-bold px-1.5 py-0.5 rounded-full">
+                            {requests.filter((r) => r.status === "pending").length}
+                        </span>
+                    )}
+                </button>
+                <button
                     onClick={() => setTab("settings")}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "settings" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
                         }`}
@@ -426,6 +445,15 @@ export default function AdminPage() {
                 <AdminPackagesTab
                     services={services}
                     packages={packages}
+                    onRefresh={refreshData}
+                    onNotify={notify}
+                />
+            )}
+
+            {tab === "requests" && (
+                <AdminRequestsTab
+                    requests={requests}
+                    defaultWhatsApp={settings.whatsappNumber}
                     onRefresh={refreshData}
                     onNotify={notify}
                 />

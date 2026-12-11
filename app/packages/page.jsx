@@ -3,7 +3,16 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Check, MessageCircle, Package as PackageIcon, ArrowLeft } from "lucide-react";
+import {
+  Check,
+  MessageCircle,
+  Package as PackageIcon,
+  ArrowLeft,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Phone,
+} from "lucide-react";
 
 const DURATIONS = ["All", "Day", "Monthly", "Annual"];
 const DURATION_LABEL = {
@@ -14,8 +23,12 @@ const DURATION_LABEL = {
 
 function PackagesContent() {
   const [packages, setPackages] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [contactPhone, setContactPhone] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("9848109713");
   const [selectedDuration, setSelectedDuration] = useState("All");
+  const [requestingId, setRequestingId] = useState(null);
+  const [feedback, setFeedback] = useState({ text: "", isError: false });
   const [loading, setLoading] = useState(true);
 
   const router = useRouter();
@@ -24,8 +37,12 @@ function PackagesContent() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetch("/api/packages"), fetch("/api/settings")])
-      .then(async ([pkgRes, setRes]) => {
+    Promise.all([
+      fetch("/api/packages"),
+      fetch("/api/settings"),
+      fetch("/api/package-requests?scope=mine"),
+    ])
+      .then(async ([pkgRes, setRes, reqRes]) => {
         if (!active) return;
         if (pkgRes.status === 401) {
           router.replace("/login?redirect=/packages&error=login_required");
@@ -33,7 +50,10 @@ function PackagesContent() {
         }
         const pkgData = pkgRes.ok ? await pkgRes.json() : {};
         const setData = setRes.ok ? await setRes.json() : {};
+        const reqData = reqRes.ok ? await reqRes.json() : {};
         setPackages(pkgData.packages || []);
+        setRequests(reqData.requests || []);
+        if (reqData.userPhone) setContactPhone(reqData.userPhone);
         if (setData.settings?.whatsappNumber) {
           setWhatsappNumber(setData.settings.whatsappNumber);
         }
@@ -47,6 +67,42 @@ function PackagesContent() {
     };
   }, [router]);
 
+  async function handleRequestPackage(pkg) {
+    setRequestingId(pkg._id);
+    setFeedback({ text: "", isError: false });
+    try {
+      const res = await fetch("/api/package-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ packageId: pkg._id, phone: contactPhone }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ text: data.error || "Could not submit request.", isError: true });
+        return;
+      }
+      setRequests((prev) => {
+        const rest = prev.filter((r) => r._id !== data.request._id);
+        return [data.request, ...rest];
+      });
+      setFeedback({
+        text: `Request sent for "${pkg.name}". Talk with admin on WhatsApp — you'll get a notification once approved.`,
+        isError: false,
+      });
+    } catch {
+      setFeedback({ text: "Failed to send request.", isError: true });
+    } finally {
+      setRequestingId(null);
+    }
+  }
+
+  const latestByPackage = new Map();
+  for (const r of requests) {
+    if (!latestByPackage.has(r.package)) {
+      latestByPackage.set(r.package, r);
+    }
+  }
+
   const filtered = packages.filter((pkg) => {
     const matchDuration = selectedDuration === "All" || pkg.duration === selectedDuration;
     const matchService = !serviceFilter || pkg.service?._id === serviceFilter;
@@ -57,7 +113,7 @@ function PackagesContent() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <Link
             href="/"
@@ -70,7 +126,7 @@ function PackagesContent() {
             Service Packages
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Flexible Day, Monthly, and Annual maintenance &amp; support plans.
+            Select a Day, Monthly, or Annual package to request admin approval.
           </p>
         </div>
 
@@ -99,6 +155,33 @@ function PackagesContent() {
         </div>
       </div>
 
+      <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <Phone className="w-4 h-4 text-amber-500" />
+          Your Contact Number:
+        </label>
+        <input
+          type="text"
+          placeholder="Enter phone / WhatsApp number for admin"
+          className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 w-full sm:w-72"
+          value={contactPhone}
+          onChange={(e) => setContactPhone(e.target.value)}
+        />
+        <span className="text-xs text-slate-500">
+          Shared with the admin when you click Request Package.
+        </span>
+      </div>
+
+      {feedback.text && (
+        <div
+          className={`p-3 rounded-lg text-sm mb-6 ${
+            feedback.isError ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
       {loading ? (
         <p className="text-slate-500">Loading packages...</p>
       ) : filtered.length === 0 ? (
@@ -108,9 +191,12 @@ function PackagesContent() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((pkg) => {
+            const req = latestByPackage.get(pkg._id);
+            const approvedWaClean = (req?.approvedWhatsApp || cleanWhatsApp).replace(/\D/g, "");
             const msg = encodeURIComponent(
-              `Hello! I am interested in the *${pkg.name}* (${pkg.duration}) package priced at *${pkg.price}*.`
+              `Hello! I requested the *${pkg.name}* (${pkg.duration}) package priced at *${pkg.price}*.`
             );
+
             return (
               <div
                 key={pkg._id}
@@ -138,14 +224,16 @@ function PackagesContent() {
 
                 <div className="mt-4 mb-3 flex items-baseline gap-1">
                   <span className="text-3xl font-extrabold text-slate-900">{pkg.price}</span>
-                  <span className="text-sm text-slate-500">{DURATION_LABEL[pkg.duration] || ""}</span>
+                  <span className="text-sm text-slate-500">
+                    {DURATION_LABEL[pkg.duration] || ""}
+                  </span>
                 </div>
 
                 {pkg.description && (
                   <p className="text-sm text-slate-600 mb-4">{pkg.description}</p>
                 )}
 
-                <ul className="space-y-2.5 text-sm text-slate-700 flex-grow mb-6 pt-3 border-t border-slate-100">
+                <ul className="space-y-2.5 text-sm text-slate-700 flex-grow mb-5 pt-3 border-t border-slate-100">
                   {(pkg.features || []).map((feat, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -154,15 +242,73 @@ function PackagesContent() {
                   ))}
                 </ul>
 
-                <a
-                  href={`https://wa.me/${cleanWhatsApp}?text=${msg}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  Book Package on WhatsApp
-                </a>
+                {req && (
+                  <div
+                    className={`mb-3 p-2.5 rounded-lg text-xs font-medium flex items-start gap-2 ${
+                      req.status === "approved"
+                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                        : req.status === "rejected"
+                          ? "bg-red-50 text-red-700 border border-red-200"
+                          : "bg-amber-50 text-amber-800 border border-amber-200"
+                    }`}
+                  >
+                    {req.status === "approved" && (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>
+                          Approved by Admin! WhatsApp:{" "}
+                          <strong>{req.approvedWhatsApp}</strong>
+                        </span>
+                      </>
+                    )}
+                    {req.status === "pending" && (
+                      <>
+                        <Clock className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>Pending admin approval. Talk with admin on WhatsApp.</span>
+                      </>
+                    )}
+                    {req.status === "rejected" && (
+                      <>
+                        <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>Not approved by admin.</span>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  {req?.status !== "approved" && (
+                    <button
+                      onClick={() => handleRequestPackage(pkg)}
+                      disabled={requestingId === pkg._id || req?.status === "pending"}
+                      className={`w-full font-semibold py-2.5 px-4 rounded-xl transition text-sm ${
+                        req?.status === "pending"
+                          ? "bg-slate-200 text-slate-600 cursor-not-allowed"
+                          : "bg-slate-900 hover:bg-slate-800 text-white"
+                      }`}
+                    >
+                      {requestingId === pkg._id
+                        ? "Sending Request..."
+                        : req?.status === "pending"
+                          ? "Requested (Pending Approval)"
+                          : req?.status === "rejected"
+                            ? "Request Package Again"
+                            : "Request Package"}
+                    </button>
+                  )}
+
+                  <a
+                    href={`https://wa.me/${approvedWaClean}?text=${msg}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    {req?.status === "approved"
+                      ? `Approved — WhatsApp (${req.approvedWhatsApp})`
+                      : "Talk on WhatsApp"}
+                  </a>
+                </div>
               </div>
             );
           })}
