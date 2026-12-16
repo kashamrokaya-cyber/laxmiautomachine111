@@ -161,11 +161,24 @@ export default function Footer() {
                                 <span className="break-words">{settings?.address || "Surkhet, Nepal"}</span>
                             </li>
 
-                            <li className="flex items-center gap-3">
-                                <Mail size={20} className="text-blue-400 shrink-0" />
-                                <a href="mailto:info@example.com" className="hover:text-white break-all">
-                                    info@example.com
-                                </a>
+                            <li className="flex items-start gap-3">
+                                <Mail size={20} className="text-blue-400 shrink-0 mt-0.5" />
+                                <div className="flex flex-col gap-1 min-w-0">
+                                    <a
+                                        href="mailto:laxmiautomachine@gmail.com?subject=Service%20Inquiry&body=Hello%20Laxmi%20Auto%20Machine%2C%0A%0A"
+                                        className="hover:text-white break-all"
+                                    >
+                                        laxmiautomachine@gmail.com
+                                    </a>
+                                    <a
+                                        href="https://mail.google.com/mail/?view=cm&fs=1&to=laxmiautomachine@gmail.com&su=Service%20Inquiry&body=Hello%20Laxmi%20Auto%20Machine%2C%0A%0A"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-xs text-blue-400 hover:text-blue-300 hover:underline w-fit"
+                                    >
+                                        Compose in Gmail →
+                                    </a>
+                                </div>
                             </li>
 
                             <li className="flex items-center gap-3 flex-wrap">
