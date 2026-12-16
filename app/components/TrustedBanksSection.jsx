@@ -10,7 +10,7 @@ export default function TrustedBanksSection() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/trusted-banks")
+    fetch("/api/trusted-banks", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && Array.isArray(data?.banks)) {
@@ -34,7 +34,7 @@ export default function TrustedBanksSection() {
             <Landmark className="w-3.5 h-3.5" />
             Trusted Partners
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 [overflow-wrap:anywhere]">
             Banks &amp; Organizations We&apos;ve Worked With
           </h2>
           <p className="text-sm sm:text-base text-slate-600 mt-2">
@@ -42,24 +42,28 @@ export default function TrustedBanksSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5">
           {banks.map((bank) => (
             <div
               key={bank._id}
-              className="bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 p-4 flex flex-col items-center text-center shadow-xs hover:shadow-md transition"
+              className="min-w-0 w-full overflow-hidden bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col items-center text-center shadow-xs hover:shadow-md transition"
             >
-              <div className="relative w-full h-20 sm:h-24 mb-3 bg-white rounded-xl border border-slate-100 overflow-hidden">
+              <div className="relative w-full h-16 sm:h-24 mb-2.5 sm:mb-3 bg-white rounded-xl border border-slate-100 overflow-hidden shrink-0">
                 <SafeImage
                   src={bank.imageUrl}
                   alt={bank.name}
                   fill
                   sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 20vw"
-                  className="object-contain p-2"
+                  className="object-contain p-1.5 sm:p-2"
                 />
               </div>
-              <h3 className="text-sm font-bold text-slate-900 break-words">{bank.name}</h3>
+              <h3 className="w-full min-w-0 text-xs sm:text-sm font-bold text-slate-900 leading-snug [overflow-wrap:anywhere]">
+                {bank.name}
+              </h3>
               {bank.note && (
-                <p className="text-xs text-slate-500 mt-1 break-words">{bank.note}</p>
+                <p className="w-full min-w-0 text-[11px] sm:text-xs text-slate-500 mt-1 leading-snug [overflow-wrap:anywhere]">
+                  {bank.note}
+                </p>
               )}
             </div>
           ))}
