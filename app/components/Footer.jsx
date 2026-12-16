@@ -123,7 +123,7 @@ export default function Footer() {
                             </li>
 
                             <li>
-                                <Link href="/packages" className="hover:text-white transition inline-block py-0.5">
+                                <Link href="/packages" prefetch={false} className="hover:text-white transition inline-block py-0.5">
                                     Service Packages
                                 </Link>
                             </li>

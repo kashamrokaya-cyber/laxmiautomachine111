@@ -119,7 +119,7 @@ export default function Navbar() {
                             Services
                         </Link>
 
-                        <Link href="/packages" className="flex items-center gap-1 hover:text-amber-400 transition">
+                        <Link href="/packages" prefetch={false} className="flex items-center gap-1 hover:text-amber-400 transition">
                             {!user && <Lock className="w-3.5 h-3.5 text-amber-400" />}
                             <span>Packages</span>
                         </Link>
@@ -187,6 +187,7 @@ export default function Navbar() {
 
                         <Link
                             href="/packages"
+                            prefetch={false}
                             onClick={closeMenu}
                             className={`flex items-center gap-2 px-3 py-2.5 rounded-lg transition min-h-[44px] ${
                                 pathname === "/packages" ? "bg-slate-800 text-amber-400 font-semibold" : "hover:bg-slate-800"

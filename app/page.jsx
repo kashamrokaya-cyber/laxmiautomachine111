@@ -128,6 +128,7 @@ export default function HomePage() {
 
           <Link
             href="/packages"
+            prefetch={false}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-4 py-2.5 sm:py-2 rounded-full text-sm transition min-h-[44px] sm:min-h-[40px] shrink-0"
           >
             <Package className="w-4 h-4 shrink-0" />
