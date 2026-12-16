@@ -122,18 +122,18 @@ function PackagesContent() {
   const cleanWhatsApp = whatsappNumber.replace(/\D/g, "");
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div className="max-w-7xl mx-auto px-4 py-7 sm:py-10">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 mb-2"
+            className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 mb-2 py-1"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Services
           </Link>
-          <h1 className="text-3xl font-extrabold text-slate-900 flex items-center gap-2">
-            <PackageIcon className="w-7 h-7 text-amber-500" />
-            Service Packages
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2">
+            <PackageIcon className="w-6 h-6 sm:w-7 sm:h-7 text-amber-500 shrink-0" />
+            <span>Service Packages</span>
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             Select a Day, Monthly, or Annual package to request admin approval.
@@ -145,7 +145,7 @@ function PackagesContent() {
             <button
               key={dur}
               onClick={() => setSelectedDuration(dur)}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition ${
+              className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition min-h-[40px] ${
                 selectedDuration === dur
                   ? "bg-slate-900 text-white"
                   : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-100"
@@ -157,7 +157,7 @@ function PackagesContent() {
           {serviceFilter && (
             <Link
               href="/packages"
-              className="px-4 py-2 rounded-full text-sm font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition"
+              className="inline-flex items-center px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition min-h-[40px]"
             >
               Show All Services
             </Link>
@@ -166,27 +166,27 @@ function PackagesContent() {
       </div>
 
       {isAdmin ? (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-amber-900">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-amber-900">
           <span>
             Logged in as <strong>Admin</strong> — package approval requests are disabled for admin accounts.
           </span>
           <Link
             href="/admin"
-            className="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-1.5 rounded-lg text-xs transition"
+            className="inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg text-xs transition min-h-[38px] shrink-0"
           >
             Open Admin Panel
           </Link>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 shrink-0">
             <Phone className="w-4 h-4 text-amber-500" />
             Your Contact Number:
           </label>
           <input
-            type="text"
+            type="tel"
             placeholder="Enter phone / WhatsApp number for admin"
-            className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 w-full sm:w-72"
+            className="border border-slate-300 rounded-lg px-3 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 w-full sm:w-72 min-h-[42px]"
             value={contactPhone}
             onChange={(e) => setContactPhone(e.target.value)}
           />
@@ -209,11 +209,11 @@ function PackagesContent() {
       {loading ? (
         <p className="text-slate-500">Loading packages...</p>
       ) : filtered.length === 0 ? (
-        <div className="bg-white p-10 rounded-2xl text-center border border-slate-200 text-slate-500">
+        <div className="bg-white p-8 sm:p-10 rounded-2xl text-center border border-slate-200 text-slate-500">
           No packages available for this filter yet.
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {filtered.map((pkg) => {
             const req = latestByPackage.get(pkg._id);
             const approvedWaClean = (req?.approvedWhatsApp || cleanWhatsApp).replace(/\D/g, "");
@@ -304,7 +304,7 @@ function PackagesContent() {
                   {isAdmin ? (
                     <Link
                       href="/admin"
-                      className="w-full inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm"
+                      className="w-full inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm min-h-[44px]"
                     >
                       Manage in Admin Panel
                     </Link>
@@ -314,7 +314,7 @@ function PackagesContent() {
                         <button
                           onClick={() => handleRequestPackage(pkg)}
                           disabled={requestingId === pkg._id || req?.status === "pending"}
-                          className={`w-full font-semibold py-2.5 px-4 rounded-xl transition text-sm ${
+                          className={`w-full font-semibold py-2.5 px-4 rounded-xl transition text-sm min-h-[44px] ${
                             req?.status === "pending"
                               ? "bg-slate-200 text-slate-600 cursor-not-allowed"
                               : "bg-slate-900 hover:bg-slate-800 text-white"
@@ -334,12 +334,14 @@ function PackagesContent() {
                         href={`https://wa.me/${approvedWaClean}?text=${msg}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm"
+                        className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl transition text-sm text-center min-h-[44px]"
                       >
-                        <MessageCircle className="w-4 h-4" />
-                        {req?.status === "approved"
-                          ? `Approved — WhatsApp (${req.approvedWhatsApp})`
-                          : "Talk on WhatsApp"}
+                        <MessageCircle className="w-4 h-4 shrink-0" />
+                        <span className="break-words">
+                          {req?.status === "approved"
+                            ? `Approved — WhatsApp (${req.approvedWhatsApp})`
+                            : "Talk on WhatsApp"}
+                        </span>
                       </a>
                     </>
                   )}

@@ -6,7 +6,7 @@ import { Plus, Pencil, Trash2, X, Check } from "lucide-react";
 const DURATIONS = ["Day", "Monthly", "Annual"];
 
 const INPUT_CLASS =
-  "w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white placeholder:text-slate-400";
+  "w-full border border-slate-300 rounded-lg px-3 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder:text-slate-400";
 
 const EMPTY_PACKAGE = {
   name: "",
@@ -126,7 +126,7 @@ export default function AdminPackagesTab({ services, packages, onRefresh, onNoti
     <div className="grid lg:grid-cols-3 gap-6">
       <form
         onSubmit={handleSubmit}
-        className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 h-fit"
+        className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-4 h-fit"
       >
         <h2 className="font-bold text-lg text-slate-900 flex items-center gap-2">
           <Plus className="w-4 h-4" />
@@ -142,7 +142,7 @@ export default function AdminPackagesTab({ services, packages, onRefresh, onNoti
           onChange={(e) => setForm({ ...form, name: e.target.value })}
         />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <select
             className={INPUT_CLASS}
             value={form.duration}
@@ -288,9 +288,9 @@ export default function AdminPackagesTab({ services, packages, onRefresh, onNoti
           packages.map((pkg) => (
             <div
               key={pkg._id}
-              className="bg-white p-4 rounded-xl border border-slate-200 flex items-start justify-between gap-4"
+              className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4"
             >
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                     {pkg.duration}

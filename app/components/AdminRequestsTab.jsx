@@ -68,9 +68,9 @@ export default function AdminRequestsTab({ requests, defaultWhatsApp, onRefresh,
         return (
           <div
             key={r._id}
-            className="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+            className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
           >
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
@@ -98,9 +98,9 @@ export default function AdminRequestsTab({ requests, defaultWhatsApp, onRefresh,
                   <User className="w-4 h-4 text-slate-400" />
                   <strong className="text-slate-800">{r.userName}</strong>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Mail className="w-4 h-4 text-slate-400" />
-                  {r.userEmail}
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                  <span className="break-all">{r.userEmail}</span>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Phone className="w-4 h-4 text-slate-400" />
@@ -126,45 +126,47 @@ export default function AdminRequestsTab({ requests, defaultWhatsApp, onRefresh,
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 shrink-0 w-full lg:w-auto">
               <input
                 type="text"
                 placeholder="Approval WhatsApp No."
                 value={waVal}
                 onChange={(e) => setWaInputs((prev) => ({ ...prev, [r._id]: e.target.value }))}
-                className="border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white w-44"
+                className="border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-900 bg-white w-full sm:w-44 min-h-[40px] sm:min-h-[34px]"
               />
-              <button
-                disabled={busyId === r._id || r.status === "approved"}
-                onClick={() => updateStatus(r, "approved")}
-                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  r.status === "approved"
-                    ? "bg-emerald-100 text-emerald-700 cursor-not-allowed"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white"
-                }`}
-              >
-                <Check className="w-3.5 h-3.5" />
-                Approve
-              </button>
-              <button
-                disabled={busyId === r._id || r.status === "rejected"}
-                onClick={() => updateStatus(r, "rejected")}
-                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  r.status === "rejected"
-                    ? "bg-red-100 text-red-700 cursor-not-allowed"
-                    : "border border-red-200 text-red-600 hover:bg-red-50"
-                }`}
-              >
-                <X className="w-3.5 h-3.5" />
-                Reject
-              </button>
-              <button
-                onClick={() => handleDelete(r._id)}
-                title="Delete request"
-                className="p-1.5 border border-slate-300 text-slate-600 rounded-lg hover:bg-slate-100"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={busyId === r._id || r.status === "approved"}
+                  onClick={() => updateStatus(r, "approved")}
+                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition min-h-[40px] sm:min-h-[34px] ${
+                    r.status === "approved"
+                      ? "bg-emerald-100 text-emerald-700 cursor-not-allowed"
+                      : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                  }`}
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Approve
+                </button>
+                <button
+                  disabled={busyId === r._id || r.status === "rejected"}
+                  onClick={() => updateStatus(r, "rejected")}
+                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition min-h-[40px] sm:min-h-[34px] ${
+                    r.status === "rejected"
+                      ? "bg-red-100 text-red-700 cursor-not-allowed"
+                      : "border border-red-200 text-red-600 hover:bg-red-50"
+                  }`}
+                >
+                  <X className="w-3.5 h-3.5" />
+                  Reject
+                </button>
+                <button
+                  onClick={() => handleDelete(r._id)}
+                  title="Delete request"
+                  className="p-2 sm:p-1.5 border border-slate-300 text-slate-600 rounded-lg hover:bg-slate-100 min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         );

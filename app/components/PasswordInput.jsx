@@ -18,7 +18,7 @@ export default function PasswordInput({
         type={show ? "text" : "password"}
         placeholder={placeholder}
         required={required}
-        className="w-full border border-slate-300 rounded-lg px-4 py-2.5 pr-11 text-slate-900 bg-white placeholder:text-slate-400"
+        className="w-full border border-slate-300 rounded-lg px-4 py-2.5 pr-11 text-base sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 min-h-[44px]"
         value={value}
         onChange={onChange}
       />

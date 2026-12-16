@@ -54,42 +54,44 @@ function LoginForm() {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-14 bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
-      <h1 className="text-2xl font-bold mb-6 text-slate-900">Welcome Back</h1>
+    <div className="px-4 py-8 sm:py-14">
+      <div className="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+        <h1 className="text-2xl font-bold mb-6 text-slate-900">Welcome Back</h1>
 
-      {displayError && (
-        <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4">{displayError}</div>
-      )}
+        {displayError && (
+          <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4">{displayError}</div>
+        )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="email"
-          placeholder="Email Address"
-          required
-          className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 bg-white placeholder:text-slate-400"
-          value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-        />
-        <PasswordInput
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-        />
-        <button
-          disabled={loading}
-          className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg transition"
-        >
-          {loading ? "Logging in..." : "Login"}
-        </button>
-      </form>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="email"
+            placeholder="Email Address"
+            required
+            className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-base sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 min-h-[44px]"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+          <PasswordInput
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
+          <button
+            disabled={loading}
+            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg transition min-h-[44px]"
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
+        </form>
 
-      <OAuthButtons />
+        <OAuthButtons />
 
-      <p className="text-sm text-center text-slate-600 mt-4">
-        Don&apos;t have an account?{" "}
-        <Link href="/register" className="text-amber-600 font-semibold hover:underline">
-          Register
-        </Link>
-      </p>
+        <p className="text-sm text-center text-slate-600 mt-4">
+          Don&apos;t have an account?{" "}
+          <Link href="/register" className="text-amber-600 font-semibold hover:underline">
+            Register
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

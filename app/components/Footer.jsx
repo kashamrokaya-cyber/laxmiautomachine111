@@ -64,13 +64,13 @@ export default function Footer() {
 
     return (
         <footer className="bg-gray-950 text-gray-300">
-            <div className="max-w-7xl mx-auto px-6 py-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10">
 
                     {/* Column 1: Social Media */}
                     <div>
-                        <h2 className="text-xl font-bold text-white mb-5">
+                        <h2 className="text-lg sm:text-xl font-bold text-white mb-4 sm:mb-5">
                             Follow Us
                         </h2>
 
@@ -78,12 +78,20 @@ export default function Footer() {
                             Connect with us on social media and stay updated.
                         </p>
 
-                        <div className="flex gap-4">
-                            <Link href="#" className="hover:text-blue-500 transition">
+                        <div className="flex gap-3">
+                            <Link
+                                href="#"
+                                aria-label="Facebook"
+                                className="w-10 h-10 rounded-lg bg-gray-900 flex items-center justify-center hover:text-blue-500 hover:bg-gray-800 transition"
+                            >
                                 <FacebookIcon />
                             </Link>
 
-                            <Link href="#" className="hover:text-pink-500 transition">
+                            <Link
+                                href="#"
+                                aria-label="Instagram"
+                                className="w-10 h-10 rounded-lg bg-gray-900 flex items-center justify-center hover:text-pink-500 hover:bg-gray-800 transition"
+                            >
                                 <InstagramIcon />
                             </Link>
 
@@ -91,7 +99,11 @@ export default function Footer() {
                 <GithubIcon />
               </a> */}
 
-                            <Link href="#" className="hover:text-blue-400 transition">
+                            <Link
+                                href="#"
+                                aria-label="LinkedIn"
+                                className="w-10 h-10 rounded-lg bg-gray-900 flex items-center justify-center hover:text-blue-400 hover:bg-gray-800 transition"
+                            >
                                 <LinkedinIcon />
                             </Link>
                         </div>
@@ -99,37 +111,37 @@ export default function Footer() {
 
                     {/* Column 2: Features */}
                     <div>
-                        <h2 className="text-xl font-bold text-white mb-5">
+                        <h2 className="text-lg sm:text-xl font-bold text-white mb-4 sm:mb-5">
                             Features
                         </h2>
 
                         <ul className="space-y-3 text-sm">
                             <li>
-                                <a href="#" className="hover:text-white transition">
+                                <Link href="/" className="hover:text-white transition inline-block py-0.5">
                                     Home
-                                </a>
+                                </Link>
                             </li>
 
                             <li>
-                                <a href="#" className="hover:text-white transition">
-                                    About Us
-                                </a>
+                                <Link href="/packages" className="hover:text-white transition inline-block py-0.5">
+                                    Service Packages
+                                </Link>
                             </li>
 
                             <li>
-                                <a href="#" className="hover:text-white transition">
+                                <a href="#services" className="hover:text-white transition inline-block py-0.5">
                                     Our Services
                                 </a>
                             </li>
 
                             <li>
-                                <a href="#" className="hover:text-white transition">
+                                <a href="#" className="hover:text-white transition inline-block py-0.5">
                                     Contact Us
                                 </a>
                             </li>
 
                             <li>
-                                <a href="#" className="hover:text-white transition">
+                                <a href="#" className="hover:text-white transition inline-block py-0.5">
                                     Privacy Policy
                                 </a>
                             </li>
@@ -137,29 +149,37 @@ export default function Footer() {
                     </div>
 
                     {/* Column 3: Location */}
-                    <div>
-                        <h2 className="text-xl font-bold text-white mb-5">
+                    <div className="sm:col-span-2 md:col-span-1">
+                        <h2 className="text-lg sm:text-xl font-bold text-white mb-4 sm:mb-5">
                             Contact & Location
                         </h2>
 
                         <ul className="space-y-4 text-sm">
 
                             <li className="flex items-start gap-3">
-                                <MapPin size={20} className="text-blue-400 shrink-0" />
-                                <span>{settings?.address || "Surkhet, Nepal"}</span>
+                                <MapPin size={20} className="text-blue-400 shrink-0 mt-0.5" />
+                                <span className="break-words">{settings?.address || "Surkhet, Nepal"}</span>
                             </li>
 
                             <li className="flex items-center gap-3">
                                 <Mail size={20} className="text-blue-400 shrink-0" />
-                                <a href="mailto:info@example.com" className="hover:text-white">
+                                <a href="mailto:info@example.com" className="hover:text-white break-all">
                                     info@example.com
                                 </a>
                             </li>
 
-                            <li className="flex items-center gap-3">
+                            <li className="flex items-center gap-3 flex-wrap">
                                 <Phone size={20} className="text-blue-400 shrink-0" />
-                                <span>{settings?.whatsappNumber || "+977-XXXXXXXXXX"}</span>
-                                <span>phone:+977-XXXXXXXXXX</span>
+                                {settings?.whatsappNumber ? (
+                                    <a
+                                        href={`tel:${settings.whatsappNumber.replace(/\s+/g, "")}`}
+                                        className="hover:text-white break-all"
+                                    >
+                                        {settings.whatsappNumber}
+                                    </a>
+                                ) : (
+                                    <span>+977-XXXXXXXXXX</span>
+                                )}
                             </li>
 
                         </ul>
@@ -170,7 +190,7 @@ export default function Footer() {
                 {/* Bottom Copyright */}
                 <div className="border-t border-gray-800 mt-10 pt-6 text-center">
                     <p className="text-sm text-gray-500">
-                        © {new Date().getFullYear()} Your Website. All rights reserved.
+                        © {new Date().getFullYear()} {settings?.businessName || "AutoTech & Security Solutions"}. All rights reserved.
                     </p>
                 </div>
 

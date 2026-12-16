@@ -7,10 +7,18 @@ export const metadata = {
   description: "Automobile electronics repair, money counting machine service, and CCTV installation",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#0f172a",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+      <body className="bg-slate-50 text-slate-900 min-h-dvh flex flex-col overflow-x-hidden antialiased">
         <Navbar />
         <main className="flex-grow">{children}</main>
         {/* <footer className="bg-slate-900 text-slate-400 text-center py-6 text-sm mt-12">

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, Upload, Settings, Users, Wrench, Package, Bell } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, Settings, Users, Wrench, Package, Bell, Sparkles } from "lucide-react";
 import AdminPackagesTab from "../components/AdminPackagesTab";
 import AdminRequestsTab from "../components/AdminRequestsTab";
+import AdminOfferTab from "../components/AdminOfferTab";
 
 const CATEGORIES = [
     "Automobile Electronics",
@@ -13,7 +14,7 @@ const CATEGORIES = [
 ];
 
 const INPUT_CLASS =
-    "w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white placeholder:text-slate-400";
+    "w-full border border-slate-300 rounded-lg px-3 py-2 text-base sm:text-sm text-slate-900 bg-white placeholder:text-slate-400";
 
 const EMPTY_SERVICE = {
     title: "",
@@ -35,22 +36,25 @@ const EMPTY_SETTINGS = {
 };
 
 async function fetchAdminData() {
-    const [sRes, pRes, rRes, stRes, uRes] = await Promise.all([
+    const [sRes, pRes, rRes, oRes, stRes, uRes] = await Promise.all([
         fetch("/api/services"),
         fetch("/api/packages"),
         fetch("/api/package-requests"),
+        fetch("/api/offer?all=1"),
         fetch("/api/settings"),
         fetch("/api/users"),
     ]);
     const sData = sRes.ok ? await sRes.json() : null;
     const pData = pRes.ok ? await pRes.json() : null;
     const rData = rRes.ok ? await rRes.json() : null;
+    const oData = oRes.ok ? await oRes.json() : null;
     const stData = stRes.ok ? await stRes.json() : null;
     const uData = uRes.ok ? await uRes.json() : null;
     return {
         services: sData?.services || null,
         packages: pData?.packages || null,
         requests: rData?.requests || null,
+        offer: oData?.offer ?? null,
         settings: stData?.settings || null,
         users: uData?.users || null,
     };
@@ -61,6 +65,7 @@ export default function AdminPage() {
     const [services, setServices] = useState([]);
     const [packages, setPackages] = useState([]);
     const [requests, setRequests] = useState([]);
+    const [offer, setOffer] = useState(null);
     const [users, setUsers] = useState([]);
     const [settings, setSettings] = useState(EMPTY_SETTINGS);
 
@@ -77,6 +82,7 @@ export default function AdminPage() {
             if (data.services) setServices(data.services);
             if (data.packages) setPackages(data.packages);
             if (data.requests) setRequests(data.requests);
+            setOffer(data.offer);
             if (data.settings) setSettings({ ...EMPTY_SETTINGS, ...data.settings });
             if (data.users) setUsers(data.users);
         } catch {
@@ -92,6 +98,7 @@ export default function AdminPage() {
                 if (data.services) setServices(data.services);
                 if (data.packages) setPackages(data.packages);
                 if (data.requests) setRequests(data.requests);
+                setOffer(data.offer);
                 if (data.settings) setSettings({ ...EMPTY_SETTINGS, ...data.settings });
                 if (data.users) setUsers(data.users);
             })
@@ -247,30 +254,30 @@ export default function AdminPage() {
     }
 
     return (
-        <div className="max-w-6xl mx-auto px-4 py-8">
-            <h1 className="text-2xl font-bold text-slate-900 mb-6 text-black">Admin Dashboard</h1>
+        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mb-5 sm:mb-6">Admin Dashboard</h1>
 
-            <div className="flex flex-wrap gap-2 mb-6">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mb-6">
                 <button
                     onClick={() => setTab("services")}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "services" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+                    className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold min-h-[42px] ${tab === "services" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
                         }`}
                 >
-                    <Wrench className="w-4 h-4" /> Services ({services.length})
+                    <Wrench className="w-4 h-4 shrink-0" /> Services ({services.length})
                 </button>
                 <button
                     onClick={() => setTab("packages")}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "packages" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+                    className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold min-h-[42px] ${tab === "packages" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
                         }`}
                 >
-                    <Package className="w-4 h-4" /> Packages ({packages.length})
+                    <Package className="w-4 h-4 shrink-0" /> Packages ({packages.length})
                 </button>
                 <button
                     onClick={() => setTab("requests")}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "requests" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+                    className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold min-h-[42px] ${tab === "requests" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
                         }`}
                 >
-                    <Bell className="w-4 h-4" /> Requests ({requests.length})
+                    <Bell className="w-4 h-4 shrink-0" /> Requests ({requests.length})
                     {requests.some((r) => r.status === "pending") && (
                         <span className="bg-amber-500 text-slate-950 text-xs font-bold px-1.5 py-0.5 rounded-full">
                             {requests.filter((r) => r.status === "pending").length}
@@ -278,18 +285,25 @@ export default function AdminPage() {
                     )}
                 </button>
                 <button
-                    onClick={() => setTab("settings")}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "settings" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+                    onClick={() => setTab("offer")}
+                    className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold min-h-[42px] ${tab === "offer" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
                         }`}
                 >
-                    <Settings className="w-4 h-4" /> Site Settings
+                    <Sparkles className="w-4 h-4 shrink-0" /> Offer Banner
+                </button>
+                <button
+                    onClick={() => setTab("settings")}
+                    className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold min-h-[42px] ${tab === "settings" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+                        }`}
+                >
+                    <Settings className="w-4 h-4 shrink-0" /> Site Settings
                 </button>
                 <button
                     onClick={() => setTab("users")}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "users" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+                    className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold min-h-[42px] ${tab === "users" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
                         }`}
                 >
-                    <Users className="w-4 h-4" /> Users ({users.length})
+                    <Users className="w-4 h-4 shrink-0" /> Users ({users.length})
                 </button>
             </div>
 
@@ -300,7 +314,7 @@ export default function AdminPage() {
                 <div className="grid lg:grid-cols-3 gap-6">
                     <form
                         onSubmit={handleServiceSubmit}
-                        className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 h-fit"
+                        className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-4 h-fit"
                     >
                         <h2 className="font-bold text-lg flex items-center gap-2">
                             <Plus className="w-4 h-4" />
@@ -400,12 +414,12 @@ export default function AdminPage() {
                             services.map((s) => (
                                 <div
                                     key={s._id}
-                                    className="bg-white p-4 rounded-xl border border-slate-200 flex items-start justify-between gap-4"
+                                    className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4"
                                 >
-                                    <div>
+                                    <div className="min-w-0">
                                         <span className="text-xs font-semibold text-amber-600">{s.category}</span>
-                                        <h3 className="font-bold text-slate-900">{s.title}</h3>
-                                        <p className="text-sm text-slate-600">{s.description}</p>
+                                        <h3 className="font-bold text-slate-900 break-words">{s.title}</h3>
+                                        <p className="text-sm text-slate-600 break-words">{s.description}</p>
                                         <p className="text-xs text-slate-400 mt-1">{s.priceNote}</p>
                                     </div>
                                     <div className="flex gap-2 shrink-0">
@@ -422,14 +436,14 @@ export default function AdminPage() {
                                                     isFeatured: Boolean(s.isFeatured),
                                                 });
                                             }}
-                                            className="p-2 border border-slate-300 rounded-lg hover:bg-slate-100"
+                                            className="p-2.5 sm:p-2 border border-slate-300 rounded-lg hover:bg-slate-100"
                                             title="Edit"
                                         >
                                             <Pencil className="w-4 h-4" />
                                         </button>
                                         <button
                                             onClick={() => handleDeleteService(s._id)}
-                                            className="p-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50"
+                                            className="p-2.5 sm:p-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50"
                                             title="Delete"
                                         >
                                             <Trash2 className="w-4 h-4" />
@@ -460,10 +474,20 @@ export default function AdminPage() {
                 />
             )}
 
+            {tab === "offer" && (
+                <AdminOfferTab
+                    key={offer?._id || "new-offer"}
+                    initialOffer={offer}
+                    defaultWhatsApp={settings.whatsappNumber}
+                    onRefresh={refreshData}
+                    onNotify={notify}
+                />
+            )}
+
             {tab === "settings" && (
                 <form
                     onSubmit={handleSaveSettings}
-                    className="max-w-2xl bg-white p-6 rounded-2xl border border-slate-200 space-y-4"
+                    className="max-w-2xl bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-4"
                 >
                     <input
                         type="text"
@@ -516,7 +540,7 @@ export default function AdminPage() {
                     </div>
                     <button
                         disabled={saving || uploading}
-                        className="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm"
+                        className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm min-h-[44px]"
                     >
                         {saving ? "Saving..." : "Save Settings"}
                     </button>
@@ -524,52 +548,119 @@ export default function AdminPage() {
             )}
 
             {tab === "users" && (
-                <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-                    <table className="w-full text-sm text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                            <tr>
-                                <th className="p-3">Name</th>
-                                <th className="p-3">Email</th>
-                                <th className="p-3">Provider</th>
-                                <th className="p-3">Role</th>
-                                <th className="p-3">Status</th>
-                                <th className="p-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {users.map((u) => (
-                                <tr key={u._id} className="border-b border-slate-100">
-                                    <td className="p-3 font-medium">{u.name}</td>
-                                    <td className="p-3 text-slate-600">{u.email}</td>
-                                    <td className="p-3 capitalize text-slate-500">{u.provider || "credentials"}</td>
-                                    <td className="p-3">{u.role}</td>
-                                    <td className="p-3">{u.isBlocked ? "Blocked" : "Active"}</td>
-                                    <td className="p-3 text-right space-x-2">
-                                        <button
-                                            onClick={() =>
-                                                handleUserUpdate(u._id, { role: u.role === "admin" ? "user" : "admin" })
-                                            }
-                                            className="px-2.5 py-1 border border-slate-300 rounded text-xs"
-                                        >
-                                            {u.role === "admin" ? "Make User" : "Make Admin"}
-                                        </button>
-                                        <button
-                                            onClick={() => handleUserUpdate(u._id, { isBlocked: !u.isBlocked })}
-                                            className="px-2.5 py-1 border border-slate-300 rounded text-xs"
-                                        >
-                                            {u.isBlocked ? "Unblock" : "Block"}
-                                        </button>
-                                        <button
-                                            onClick={() => handleDeleteUser(u._id)}
-                                            className="px-2.5 py-1 border border-red-200 text-red-600 rounded text-xs"
-                                        >
-                                            Delete
-                                        </button>
-                                    </td>
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                    {/* Mobile Card List (Android / Small Screens) */}
+                    <div className="md:hidden divide-y divide-slate-100">
+                        {users.map((u) => (
+                            <div key={u._id} className="p-4 space-y-2.5">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <p className="font-bold text-slate-900 truncate">{u.name}</p>
+                                        <p className="text-xs text-slate-600 break-all">{u.email}</p>
+                                    </div>
+                                    <span
+                                        className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                                            u.isBlocked
+                                                ? "bg-red-100 text-red-700"
+                                                : "bg-emerald-100 text-emerald-700"
+                                        }`}
+                                    >
+                                        {u.isBlocked ? "Blocked" : "Active"}
+                                    </span>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2 text-xs text-slate-500">
+                                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium capitalize">
+                                        {u.role}
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 capitalize">
+                                        {u.provider || "credentials"}
+                                    </span>
+                                    {u.createdAt && (
+                                        <span className="py-0.5">
+                                            Joined {new Date(u.createdAt).toLocaleDateString()}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="flex flex-wrap gap-2 pt-1">
+                                    <button
+                                        onClick={() =>
+                                            handleUserUpdate(u._id, { role: u.role === "admin" ? "user" : "admin" })
+                                        }
+                                        className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium hover:bg-slate-50 min-h-[38px]"
+                                    >
+                                        {u.role === "admin" ? "Make User" : "Make Admin"}
+                                    </button>
+                                    <button
+                                        onClick={() => handleUserUpdate(u._id, { isBlocked: !u.isBlocked })}
+                                        className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium hover:bg-slate-50 min-h-[38px]"
+                                    >
+                                        {u.isBlocked ? "Unblock" : "Block"}
+                                    </button>
+                                    <button
+                                        onClick={() => handleDeleteUser(u._id)}
+                                        className="px-3 py-2 border border-red-200 text-red-600 rounded-lg text-xs font-medium hover:bg-red-50 min-h-[38px]"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Desktop Table (Windows / Tablet Landscape) */}
+                    <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full text-sm text-left">
+                            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                                <tr>
+                                    <th className="p-3">Name</th>
+                                    <th className="p-3">Email</th>
+                                    <th className="p-3">Provider</th>
+                                    <th className="p-3">Role</th>
+                                    <th className="p-3">Status</th>
+                                    <th className="p-3">Created</th>
+                                    <th className="p-3 text-right">Actions</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {users.map((u) => (
+                                    <tr key={u._id} className="border-b border-slate-100">
+                                        <td className="p-3 font-medium">{u.name}</td>
+                                        <td className="p-3 text-slate-600">{u.email}</td>
+                                        <td className="p-3 capitalize text-slate-500">{u.provider || "credentials"}</td>
+                                        <td className="p-3 capitalize">{u.role}</td>
+                                        <td className="p-3">{u.isBlocked ? "Blocked" : "Active"}</td>
+                                        <td className="p-3 whitespace-nowrap">
+                                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "-"}
+                                        </td>
+                                        <td className="p-3 text-right space-x-2 whitespace-nowrap">
+                                            <button
+                                                onClick={() =>
+                                                    handleUserUpdate(u._id, { role: u.role === "admin" ? "user" : "admin" })
+                                                }
+                                                className="px-2.5 py-1 border border-slate-300 rounded text-xs hover:bg-slate-50"
+                                            >
+                                                {u.role === "admin" ? "Make User" : "Make Admin"}
+                                            </button>
+                                            <button
+                                                onClick={() => handleUserUpdate(u._id, { isBlocked: !u.isBlocked })}
+                                                className="px-2.5 py-1 border border-slate-300 rounded text-xs hover:bg-slate-50"
+                                            >
+                                                {u.isBlocked ? "Unblock" : "Block"}
+                                            </button>
+                                            <button
+                                                onClick={() => handleDeleteUser(u._id)}
+                                                className="px-2.5 py-1 border border-red-200 text-red-600 rounded text-xs hover:bg-red-50"
+                                            >
+                                                Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             )}
         </div>

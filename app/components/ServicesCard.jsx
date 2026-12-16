@@ -30,24 +30,24 @@ export default function ServiceCard({ service, whatsappNumber, eager = false }) 
         <h3 className="text-lg font-bold text-slate-900 mb-2">{service.title}</h3>
         <p className="text-sm text-slate-600 flex-grow mb-4">{service.description}</p>
 
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-slate-500">{service.priceNote}</span>
+        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-medium text-slate-500 break-words">{service.priceNote}</span>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <Link
               href={`/packages?service=${service._id}`}
-              className="flex items-center gap-1 border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-semibold px-3 py-2 rounded-lg transition"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-semibold px-3 py-2 rounded-lg transition whitespace-nowrap min-h-[40px]"
             >
-              <Package className="w-4 h-4" />
+              <Package className="w-4 h-4 shrink-0" />
               Packages
             </Link>
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap min-h-[40px]"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4 shrink-0" />
               Ask Price
             </a>
           </div>
