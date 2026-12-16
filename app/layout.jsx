@@ -5,6 +5,11 @@ import Footer from "./components/Footer"
 export const metadata = {
   title: "AutoTech & Security Solutions",
   description: "Automobile electronics repair, money counting machine service, and CCTV installation",
+  icons: {
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
+  },
 };
 
 export const viewport = {
@@ -20,7 +25,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className="bg-slate-50 text-slate-900 min-h-dvh flex flex-col overflow-x-hidden antialiased">
         <Navbar />
-        <main className="flex-grow">{children}</main>
+        <main className="grow">{children}</main>
         {/* <footer className="bg-slate-900 text-slate-400 text-center py-6 text-sm mt-12">
           © {new Date().getFullYear()} AutoTech & Security Solutions. All rights reserved.
         </footer> */}
