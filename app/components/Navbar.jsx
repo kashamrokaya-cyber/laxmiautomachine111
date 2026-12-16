@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { ShieldCheck, LogOut, User, Lock, CheckCircle2, MessageCircle, X, Menu } from "lucide-react";
 import logo from "../../public/logo.png"
@@ -111,8 +112,12 @@ export default function Navbar() {
                         className="flex items-center gap-2 font-bold text-base sm:text-lg text-amber-400 min-w-0"
                     >
                         
-                        <img src={logo} alt="Logo" className="w-5 h-5" />
-                        {/* <Wrench className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" /> */}
+                        <Image
+                            src={logo}
+                            alt={businessName || "Logo"}
+                            className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 object-contain rounded"
+                            priority
+                        />
                         <span className="truncate">{businessName ? businessName : "Business Name"}</span>
                     </Link>
 
