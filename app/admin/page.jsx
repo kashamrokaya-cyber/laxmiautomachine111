@@ -9,10 +9,12 @@ import AdminTrustedBanksTab from "../components/AdminTrustedBanksTab";
 import SafeImage from "../components/SafeImage";
 
 const CATEGORIES = [
-    "Automobile Electronics",
     "Money Counting Machine",
+    "Printer Repair & Service",
+    "Computer & Laptop",
     "CCTV Installation",
-    "Other",
+    "Photocopy Machine",
+    "Office Equipment",
 ];
 
 const INPUT_CLASS =
@@ -20,7 +22,7 @@ const INPUT_CLASS =
 
 const EMPTY_SERVICE = {
     title: "",
-    category: "Automobile Electronics",
+    category: "Money Counting Machine",
     description: "",
     imageUrl: "",
     imagePublicId: "",

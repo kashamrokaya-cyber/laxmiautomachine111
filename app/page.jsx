@@ -10,10 +10,12 @@ import { MessageCircle, MapPin, Package } from "lucide-react";
 
 const CATEGORIES = [
   "All",
-  "Automobile Electronics",
   "Money Counting Machine",
+  "Printer Repair & Service",
+  "Computer & Laptop",
   "CCTV Installation",
-  "Other",
+  "Photocopy Machine",
+  "Office Equipment",
 ];
 
 export default function HomePage() {
