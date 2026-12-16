@@ -5,6 +5,7 @@ import SafeImage from "./components/SafeImage";
 import { useEffect, useState } from "react";
 import ServiceCard from "./components/ServicesCard";
 import OfferBanner from "./components/OfferBanner";
+import TrustedBanksSection from "./components/TrustedBanksSection";
 import { MessageCircle, MapPin, Package } from "lucide-react";
 
 const CATEGORIES = [
@@ -153,6 +154,8 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      <TrustedBanksSection />
 
       {/* Floating WhatsApp Button */}
       {/* <a

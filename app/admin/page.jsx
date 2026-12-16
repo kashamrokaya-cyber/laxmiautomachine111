@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, Upload, Settings, Users, Wrench, Package, Bell, Sparkles } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, Settings, Users, Wrench, Package, Bell, Sparkles, Landmark } from "lucide-react";
 import AdminPackagesTab from "../components/AdminPackagesTab";
 import AdminRequestsTab from "../components/AdminRequestsTab";
 import AdminOfferTab from "../components/AdminOfferTab";
+import AdminTrustedBanksTab from "../components/AdminTrustedBanksTab";
 
 const CATEGORIES = [
     "Automobile Electronics",
@@ -36,11 +37,12 @@ const EMPTY_SETTINGS = {
 };
 
 async function fetchAdminData() {
-    const [sRes, pRes, rRes, oRes, stRes, uRes] = await Promise.all([
+    const [sRes, pRes, rRes, oRes, bRes, stRes, uRes] = await Promise.all([
         fetch("/api/services"),
         fetch("/api/packages"),
         fetch("/api/package-requests"),
         fetch("/api/offer?all=1"),
+        fetch("/api/trusted-banks?all=1"),
         fetch("/api/settings"),
         fetch("/api/users"),
     ]);
@@ -48,6 +50,7 @@ async function fetchAdminData() {
     const pData = pRes.ok ? await pRes.json() : null;
     const rData = rRes.ok ? await rRes.json() : null;
     const oData = oRes.ok ? await oRes.json() : null;
+    const bData = bRes.ok ? await bRes.json() : null;
     const stData = stRes.ok ? await stRes.json() : null;
     const uData = uRes.ok ? await uRes.json() : null;
     return {
@@ -55,6 +58,7 @@ async function fetchAdminData() {
         packages: pData?.packages || null,
         requests: rData?.requests || null,
         offer: oData?.offer ?? null,
+        trustedBanks: bData?.banks || null,
         settings: stData?.settings || null,
         users: uData?.users || null,
     };
@@ -66,6 +70,7 @@ export default function AdminPage() {
     const [packages, setPackages] = useState([]);
     const [requests, setRequests] = useState([]);
     const [offer, setOffer] = useState(null);
+    const [trustedBanks, setTrustedBanks] = useState([]);
     const [users, setUsers] = useState([]);
     const [settings, setSettings] = useState(EMPTY_SETTINGS);
 
@@ -83,6 +88,7 @@ export default function AdminPage() {
             if (data.packages) setPackages(data.packages);
             if (data.requests) setRequests(data.requests);
             setOffer(data.offer);
+            if (data.trustedBanks) setTrustedBanks(data.trustedBanks);
             if (data.settings) setSettings({ ...EMPTY_SETTINGS, ...data.settings });
             if (data.users) setUsers(data.users);
         } catch {
@@ -99,6 +105,7 @@ export default function AdminPage() {
                 if (data.packages) setPackages(data.packages);
                 if (data.requests) setRequests(data.requests);
                 setOffer(data.offer);
+                if (data.trustedBanks) setTrustedBanks(data.trustedBanks);
                 if (data.settings) setSettings({ ...EMPTY_SETTINGS, ...data.settings });
                 if (data.users) setUsers(data.users);
             })
@@ -292,6 +299,13 @@ export default function AdminPage() {
                     <Sparkles className="w-4 h-4 shrink-0" /> Offer Banner
                 </button>
                 <button
+                    onClick={() => setTab("banks")}
+                    className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold min-h-[42px] ${tab === "banks" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
+                        }`}
+                >
+                    <Landmark className="w-4 h-4 shrink-0" /> Trusted Banks ({trustedBanks.length})
+                </button>
+                <button
                     onClick={() => setTab("settings")}
                     className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold min-h-[42px] ${tab === "settings" ? "bg-slate-900 text-white" : "bg-white border border-slate-300"
                         }`}
@@ -479,6 +493,14 @@ export default function AdminPage() {
                     key={offer?._id || "new-offer"}
                     initialOffer={offer}
                     defaultWhatsApp={settings.whatsappNumber}
+                    onRefresh={refreshData}
+                    onNotify={notify}
+                />
+            )}
+
+            {tab === "banks" && (
+                <AdminTrustedBanksTab
+                    banks={trustedBanks}
                     onRefresh={refreshData}
                     onNotify={notify}
                 />
