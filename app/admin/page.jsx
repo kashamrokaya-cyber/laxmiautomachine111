@@ -15,6 +15,7 @@ const CATEGORIES = [
     "CCTV Installation",
     "Photocopy Machine",
     "Office Equipment",
+    
 ];
 
 const INPUT_CLASS =
