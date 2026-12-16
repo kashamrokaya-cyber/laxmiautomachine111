@@ -6,11 +6,25 @@ import { attachSessionCookie } from "@/lib/auth";
 
 export const OAUTH_STATE_COOKIE = "oauth_state";
 
-/** Resolve the application base URL from NEXTAUTH_URL or the incoming request. */
+/** Resolve the application base URL from the incoming request origin (with NEXTAUTH_URL fallback). */
 export function getBaseUrl(req) {
+  const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  if (forwardedHost) {
+    const forwardedProto =
+      req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ||
+      (forwardedHost.startsWith("localhost") || forwardedHost.startsWith("127.0.0.1")
+        ? "http"
+        : "https");
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  if (req.nextUrl?.origin && req.nextUrl.origin !== "null") {
+    return req.nextUrl.origin;
+  }
+
   const envUrl = process.env.NEXTAUTH_URL?.trim();
   if (envUrl) return envUrl.replace(/\/$/, "");
-  return req.nextUrl.origin;
+  return "";
 }
 
 /** Create a redirect response to an OAuth provider and store a CSRF state cookie. */
