@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Wrench, ShieldCheck, LogOut, User, Lock, CheckCircle2, MessageCircle, X, Menu } from "lucide-react";
+import { ShieldCheck, LogOut, User, Lock, CheckCircle2, MessageCircle, X, Menu } from "lucide-react";
+import logo from "../../public/logo.png"
 
 const DISMISSED_KEY = "dismissed_pkg_notifs";
 
@@ -109,7 +110,9 @@ export default function Navbar() {
                         onClick={closeMenu}
                         className="flex items-center gap-2 font-bold text-base sm:text-lg text-amber-400 min-w-0"
                     >
-                        <Wrench className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+                        
+                        <img src={logo} alt="Logo" className="w-5 h-5" />
+                        {/* <Wrench className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" /> */}
                         <span className="truncate">{businessName ? businessName : "Business Name"}</span>
                     </Link>
 
@@ -178,9 +181,8 @@ export default function Navbar() {
                         <Link
                             href="/"
                             onClick={closeMenu}
-                            className={`flex items-center gap-2 px-3 py-2.5 rounded-lg transition min-h-[44px] ${
-                                pathname === "/" ? "bg-slate-800 text-amber-400 font-semibold" : "hover:bg-slate-800"
-                            }`}
+                            className={`flex items-center gap-2 px-3 py-2.5 rounded-lg transition min-h-[44px] ${pathname === "/" ? "bg-slate-800 text-amber-400 font-semibold" : "hover:bg-slate-800"
+                                }`}
                         >
                             Services
                         </Link>
@@ -189,9 +191,8 @@ export default function Navbar() {
                             href="/packages"
                             prefetch={false}
                             onClick={closeMenu}
-                            className={`flex items-center gap-2 px-3 py-2.5 rounded-lg transition min-h-[44px] ${
-                                pathname === "/packages" ? "bg-slate-800 text-amber-400 font-semibold" : "hover:bg-slate-800"
-                            }`}
+                            className={`flex items-center gap-2 px-3 py-2.5 rounded-lg transition min-h-[44px] ${pathname === "/packages" ? "bg-slate-800 text-amber-400 font-semibold" : "hover:bg-slate-800"
+                                }`}
                         >
                             {!user && <Lock className="w-4 h-4 text-amber-400 shrink-0" />}
                             <span>Packages</span>
