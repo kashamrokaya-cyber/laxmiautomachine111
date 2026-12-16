@@ -6,6 +6,7 @@ import AdminPackagesTab from "../components/AdminPackagesTab";
 import AdminRequestsTab from "../components/AdminRequestsTab";
 import AdminOfferTab from "../components/AdminOfferTab";
 import AdminTrustedBanksTab from "../components/AdminTrustedBanksTab";
+import SafeImage from "../components/SafeImage";
 
 const CATEGORIES = [
     "Automobile Electronics",
@@ -29,6 +30,7 @@ const EMPTY_SERVICE = {
 
 const EMPTY_SETTINGS = {
     businessName: "",
+    logoUrl: "",
     whatsappNumber: "",
     heroTitle: "",
     heroSubtitle: "",
@@ -164,6 +166,16 @@ export default function AdminPage() {
         if (uploaded) {
             setSettings((prev) => ({ ...prev, heroImageUrl: uploaded.imageUrl }));
             notify("Hero image uploaded. Click Save Settings to apply.");
+        }
+    }
+
+    async function handleLogoImage(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const uploaded = await uploadImage(file);
+        if (uploaded) {
+            setSettings((prev) => ({ ...prev, logoUrl: uploaded.imageUrl }));
+            notify("Business logo uploaded. Click Save Settings to apply.");
         }
     }
 
@@ -518,6 +530,42 @@ export default function AdminPage() {
                         value={settings.businessName}
                         onChange={(e) => setSettings({ ...settings, businessName: e.target.value })}
                     />
+                    <div className="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50/50">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                                <Upload className="w-4 h-4" />
+                                {uploading ? "Uploading..." : "Upload Business Logo (Navbar)"}
+                                <input type="file" accept="image/*" className="hidden" onChange={handleLogoImage} />
+                            </label>
+                            {settings.logoUrl && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSettings({ ...settings, logoUrl: "" })}
+                                    className="text-xs text-red-600 hover:underline"
+                                >
+                                    Clear Logo
+                                </button>
+                            )}
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Business Logo URL (blank = default logo)"
+                            className={INPUT_CLASS}
+                            value={settings.logoUrl}
+                            onChange={(e) => setSettings({ ...settings, logoUrl: e.target.value })}
+                        />
+                        {settings.logoUrl && (
+                            <div className="relative w-14 h-14 rounded-lg border border-slate-200 bg-slate-900 overflow-hidden">
+                                <SafeImage
+                                    src={settings.logoUrl}
+                                    alt="Business Logo Preview"
+                                    fill
+                                    sizes="56px"
+                                    className="object-contain p-1"
+                                />
+                            </div>
+                        )}
+                    </div>
                     <input
                         type="text"
                         placeholder="WhatsApp Number (e.g. 9779800000000)"

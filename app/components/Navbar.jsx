@@ -4,7 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { ShieldCheck, LogOut, User, Lock, CheckCircle2, MessageCircle, X, Menu } from "lucide-react";
-import logo from "../../public/logo.png"
+import logo from "../../public/logo.png";
+import SafeImage from "./SafeImage";
 
 const DISMISSED_KEY = "dismissed_pkg_notifs";
 
@@ -21,6 +22,7 @@ function getDismissedIds() {
 export default function Navbar() {
     const [user, setUser] = useState(null);
     const [businessName, setBusinessName] = useState("Business Name");
+    const [logoUrl, setLogoUrl] = useState("");
     const [approvedNotifs, setApprovedNotifs] = useState([]);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const router = useRouter();
@@ -33,8 +35,11 @@ export default function Navbar() {
             fetch("/api/settings")
                 .then((res) => (res.ok ? res.json() : null))
                 .then((data) => {
-                    if (active && data?.settings?.businessName) {
-                        setBusinessName(data.settings.businessName);
+                    if (active && data?.settings) {
+                        if (data.settings.businessName) {
+                            setBusinessName(data.settings.businessName);
+                        }
+                        setLogoUrl(data.settings.logoUrl || "");
                     }
                 })
                 .catch(() => { });
@@ -112,12 +117,25 @@ export default function Navbar() {
                         className="flex items-center gap-2 font-bold text-base sm:text-lg text-amber-400 min-w-0"
                     >
                         
-                        <Image
-                            src={logo}
-                            alt={businessName || "Logo"}
-                            className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 object-contain rounded"
-                            priority
-                        />
+                        {logoUrl ? (
+                            <span className="relative w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded overflow-hidden">
+                                <SafeImage
+                                    src={logoUrl}
+                                    alt={businessName || "Logo"}
+                                    fill
+                                    sizes="32px"
+                                    loading="eager"
+                                    className="object-contain"
+                                />
+                            </span>
+                        ) : (
+                            <Image
+                                src={logo}
+                                alt={businessName || "Logo"}
+                                className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 object-contain rounded"
+                                priority
+                            />
+                        )}
                         <span className="truncate">{businessName ? businessName : "Business Name"}</span>
                     </Link>
 

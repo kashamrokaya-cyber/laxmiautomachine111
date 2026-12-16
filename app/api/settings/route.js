@@ -24,11 +24,12 @@ export async function PUT(req) {
     }
 
     await dbConnect();
-    const { businessName, whatsappNumber, heroTitle, heroSubtitle, heroImageUrl, address } =
+    const { businessName, logoUrl, whatsappNumber, heroTitle, heroSubtitle, heroImageUrl, address } =
       await req.json();
 
     const updateData = {};
     if (businessName !== undefined) updateData.businessName = businessName;
+    if (logoUrl !== undefined) updateData.logoUrl = logoUrl;
     if (whatsappNumber !== undefined) updateData.whatsappNumber = whatsappNumber;
     if (heroTitle !== undefined) updateData.heroTitle = heroTitle;
     if (heroSubtitle !== undefined) updateData.heroSubtitle = heroSubtitle;
