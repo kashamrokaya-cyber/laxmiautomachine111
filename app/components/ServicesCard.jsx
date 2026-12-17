@@ -35,7 +35,7 @@ export default function ServiceCard({ service, whatsappNumber, eager = false }) 
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Link
-              href={`/packages?service=${service._id}`}
+              href='/packages'
               prefetch={false}
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-semibold px-3 py-2 rounded-lg transition whitespace-nowrap min-h-[40px]"
             >
