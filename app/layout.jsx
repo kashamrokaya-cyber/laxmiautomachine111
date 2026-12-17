@@ -3,14 +3,53 @@ import "./globals.css";
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
 import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from "@vercel/speed-insights"
+import { SpeedInsights } from "@vercel/speed-insights/next"
+// export const metadata = {
+//   title: "AutoTech & Security Solutions",
+//   description: "Automobile electronics repair, money counting machine service, and CCTV installation",
+//   icons: {
+//     icon: "/favicon.png",
+//     shortcut: "/favicon.png",
+//     apple: "/favicon.png",
+//   },
+// };
+
 export const metadata = {
-  title: "AutoTech & Security Solutions",
-  description: "Automobile electronics repair, money counting machine service, and CCTV installation",
+  metadataBase: new URL("https://laxmiautomachine111.vercel.app"),
+
+  title: {
+    default: "Laxmi Auto Machine | Repair, Service & Sell",
+    template: "%s | Laxmi Auto Machine",
+  },
+
+  description:
+    "Laxmi Auto Machine provides money counting machine repair, automobile electronics services, CCTV installation, printer repair and technical solutions.",
+
+  keywords: [
+    "Laxmi Auto Machine",
+    "Money Counting Machine Repair",
+    "Money Counting Machine Service",
+    "CCTV Installation",
+    "Automobile Electronics Repair",
+    "Printer Repair",
+    "Machine Service Nepal",
+  ],
+
+  applicationName: "Laxmi Auto Machine",
+
   icons: {
     icon: "/favicon.png",
     shortcut: "/favicon.png",
     apple: "/favicon.png",
+  },
+
+  openGraph: {
+    title: "Laxmi Auto Machine | Repair, Service & Sell",
+    description:
+      "Professional machine repair, servicing and technical solutions.",
+    url: "https://laxmiautomachine111.vercel.app",
+    siteName: "Laxmi Auto Machine",
+    type: "website",
   },
 };
 
