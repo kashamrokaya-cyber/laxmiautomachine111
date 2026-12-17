@@ -15,6 +15,7 @@ const CATEGORIES = [
     "CCTV Installation",
     "Photocopy Machine",
     "Office Equipment",
+    "Wifi CCTV Camera"
     
 ];
 

@@ -5,7 +5,7 @@ const ServiceSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     category: {
       type: String,
-      enum: ["Computer & Laptop", "Printer Repair & Service", "CCTV Installation", "Photocopy Machine", "Money Counting Machine", "Office Equipment"],
+      enum: ["Computer & Laptop", "Printer Repair & Service", "CCTV Installation", "Photocopy Machine", "Money Counting Machine", "Office Equipment","Wifi CCTV Camera"],
       default: "Other",
     },
     description: { type: String, required: true },
