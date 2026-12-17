@@ -28,8 +28,8 @@ export default function HomePage() {
     async function loadData() {
       try {
         const [servicesRes, settingsRes] = await Promise.all([
-          fetch("/api/services"),
-          fetch("/api/settings"),
+          fetch("/api/services", { cache: "no-store" }),
+          fetch("/api/settings", { cache: "no-store" }),
         ]);
         const servicesData = servicesRes.ok ? await servicesRes.json() : {};
         const settingsData = settingsRes.ok ? await settingsRes.json() : {};

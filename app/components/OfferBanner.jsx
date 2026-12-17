@@ -5,18 +5,52 @@ import { X, Sparkles, Check, MessageCircle } from "lucide-react";
 
 const DISMISSED_KEY = "dismissed_offer_key";
 
+function resolveOfferHref(ctaLink, cleanWa, defaultWaMessage) {
+  const raw = (ctaLink || "").trim();
+  const defaultHref = `https://wa.me/${cleanWa}?text=${defaultWaMessage}`;
+
+  if (!raw) return defaultHref;
+  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
+
+  const maybeUrl = /^https?:\/\//i.test(raw)
+    ? raw
+    : /^(wa\.me|api\.whatsapp\.com)\//i.test(raw)
+      ? `https://${raw}`
+      : null;
+
+  if (maybeUrl) {
+    try {
+      const parsed = new URL(maybeUrl);
+      const host = parsed.hostname.toLowerCase();
+      if (host === "wa.me" || host === "www.wa.me") {
+        const text = parsed.searchParams.get("text");
+        const encoded = text ? encodeURIComponent(text) : defaultWaMessage;
+        return `https://wa.me/${cleanWa}?text=${encoded}`;
+      }
+      if (host === "api.whatsapp.com") {
+        parsed.searchParams.set("phone", cleanWa);
+        return parsed.toString();
+      }
+      return parsed.toString();
+    } catch {
+      return defaultHref;
+    }
+  }
+
+  // Plain text (e.g. "Hello...") becomes the prefilled WhatsApp message rather than a relative route
+  return `https://wa.me/${cleanWa}?text=${encodeURIComponent(raw)}`;
+}
+
 /** Reusable offer banner card used both for the home popup and the admin live preview. */
 export function OfferBannerCard({ offer, whatsappNumber = "9848109713", onClose, preview = false }) {
   if (!offer) return null;
 
-  const cleanWa = (whatsappNumber || "9848109713").replace(/\D/g, "");
+  const cleanWa = (whatsappNumber || "9848109713").replace(/\D/g, "") || "9848109713";
   const waMessage = encodeURIComponent(
     `Hello! I want to claim the offer: *${offer.title}*${offer.offerPrice ? ` (${offer.offerPrice})` : ""}.`
   );
-  const targetHref = offer.ctaLink?.trim()
-    ? offer.ctaLink.trim()
-    : `https://wa.me/${cleanWa}?text=${waMessage}`;
-  const isExternal = targetHref.startsWith("http");
+  const targetHref = resolveOfferHref(offer.ctaLink, cleanWa, waMessage);
+  const isExternal = /^https?:\/\//i.test(targetHref);
 
   return (
     <div
@@ -106,7 +140,7 @@ export default function OfferBanner({ whatsappNumber }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/offer")
+    fetch("/api/offer", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data?.offer || !data.offer.isActive) return;
