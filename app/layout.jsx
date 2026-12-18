@@ -18,7 +18,7 @@ export const metadata = {
   metadataBase: new URL("https://laxmiautomachine111.vercel.app"),
 
   title: {
-    default: "Laxmi Auto Machine | Repair, Service & Sell",
+    default: "Laxmi Auto Machine | Laxmi Automachine Trades | Repair, Service & Sell",
     template: "%s | Laxmi Auto Machine",
   },
 
@@ -26,6 +26,7 @@ export const metadata = {
     "Laxmi Auto Machine provides money counting machine repair, automobile electronics services, CCTV installation, printer repair and technical solutions.",
 
   keywords: [
+    "Laxmi Automachine Trades",
     "Laxmi Auto Machine",
     "Money Counting Machine Repair",
     "Money Counting Machine Service",

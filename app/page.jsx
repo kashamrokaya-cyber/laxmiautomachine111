@@ -61,7 +61,7 @@ export default function HomePage() {
           <div>
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-3 sm:mb-4">
               {settings?.heroTitle ||
-                "Expert Automobile Electronics, CCTV & Money Counting Machine Services"}
+                "Laxmi Auto Machine – Repair, Service & Sell"}
             </h1>
             <p className="text-slate-300 text-sm sm:text-base md:text-lg mb-5 sm:mb-6">
               {settings?.heroSubtitle ||
