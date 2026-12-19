@@ -80,7 +80,7 @@ export default function Footer() {
 
                         <div className="flex gap-3">
                             <Link
-                                href="#"
+                                href="https://www.facebook.com/p/Laxmi-Automachine-Traders-61570541216481/"
                                 aria-label="Facebook"
                                 className="w-10 h-10 rounded-lg bg-gray-900 flex items-center justify-center hover:text-blue-500 hover:bg-gray-800 transition"
                             >
